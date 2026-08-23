@@ -1,6 +1,18 @@
 # Mujoco examples
 
-## Building from source
+## Clone repo
+```bash
+git clone git@github.com:mxochicale/mujoco-examples.git
+```
+
+## References
+* https://github.com/mxochicale/mujoco-examples/discussions
+* https://mujoco.org/
+* https://mujoco.readthedocs.io/en/stable/programming/index.html#building-from-source
+* https://github.com/google-deepmind/mujoco/tree/main/model
+
+
+## Building from source in local Ubuntu machine
 ```bash
 cd ~/repositories
 git clone https://github.com/google-deepmind/mujoco.git
@@ -36,13 +48,65 @@ cd bin
 ./mjpc
 ```
 
-## References
-* https://mujoco.org/
-* https://mujoco.readthedocs.io/en/stable/programming/index.html#building-from-source
+## Build using Docker
 
-
-## Clone repo
+Remember to run the `xhost +` command which allows X11 forwarding from the host machine, granting the necessary permissions for Docker containers to display graphical outputs [:link:](https://github.com/RainbowRobotics/rby1-sdk/discussions/44#discussioncomment-11757067):   
 ```bash
-git clone git@github.com:mxochicale/mujoco-examples.git
+xhost +
 ```
+
+### Build and main service
+```bash
+docker compose build mujoco
+```
+
+### Create all directories needed for volumes
+```
+mkdir -p build data workspace config scripts notebooks tests
+```
+
+### Run main service
+```bash
+docker compose up -d mujoco # Run in detached mode
+docker compose up mujoco # Run main service
+```
+
+### Execute commands inside container
+```bash
+docker compose exec mujoco bash
+```
+
+### Stop and remove containers
+```bash
+docker compose down
+```
+
+### Stop and remove with volumes
+```bash
+docker compose down -v
+```
+
+### Build without cache
+```bash
+docker compose build --no-cache mujoco
+```
+
+### View logs
+```bash
+docker compose logs -f mujoco
+```
+
+## Run tests
+```bash
+docker compose --profile test up mujoco-test
+```
+
+
+
+```bash
+simulate /root/repositories/mujoco/build/model/humanoid.xml
+simulate /root/repositories/mujoco/build/model/22_humanoid.xml
+simulate /root/repositories/mujoco/build/model/humanoid100.xml
+```
+
 
