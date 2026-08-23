@@ -193,8 +193,8 @@ def train_ant_ppo():
     min_action_std = 0.1  # minimum action_std
     
     max_ep_len = 1000  # max timesteps in one episode
-    #max_training_timesteps = 1_000_000  # break training loop if timesteps > max_training_timesteps
-    max_training_timesteps = 1_000  # break training loop if timesteps > max_training_timesteps
+    max_training_timesteps = 1_000_000  # break training loop if timesteps > max_training_timesteps
+    #max_training_timesteps = 1_000  # break training loop if timesteps > max_training_timesteps
     update_timestep = 4000  # update policy every n timesteps
     K_epochs = 80  # update policy for K epochs
     eps_clip = 0.2  # clip parameter for PPO
