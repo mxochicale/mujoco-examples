@@ -47,11 +47,10 @@ docker build -t mujoco-ubuntu .
 ```
 
 
-The `xhost +` command allows X11 forwarding from the host machine, granting the necessary permissions for Docker containers to display graphical outputs:
+The `xhost +` command allows X11 forwarding from the host machine, granting the necessary permissions for Docker containers to display graphical outputs [:link:](https://github.com/RainbowRobotics/rby1-sdk/discussions/44#discussioncomment-11757067):   
 ```bash
 xhost +
 ```
-[:link:](https://github.com/RainbowRobotics/rby1-sdk/discussions/44#discussioncomment-11757067)
 
 ```bash
 docker run -it --rm \
