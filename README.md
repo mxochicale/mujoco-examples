@@ -40,6 +40,33 @@ cd bin
 * https://mujoco.org/
 * https://mujoco.readthedocs.io/en/stable/programming/index.html#building-from-source
 
+## Docker
+
+```bash
+docker build -t mujoco-ubuntu .
+```
+
+
+The `xhost +` command allows X11 forwarding from the host machine, granting the necessary permissions for Docker containers to display graphical outputs:
+```bash
+xhost +
+```
+[:link:](https://github.com/RainbowRobotics/rby1-sdk/discussions/44#discussioncomment-11757067)
+
+```bash
+docker run -it --rm \
+    -e DISPLAY=$DISPLAY \
+    -v /tmp/.X11-unix:/tmp/.X11-unix \
+    --network host \
+    mujoco-ubuntu
+```
+
+```bash
+cd $HOME/repositories/mujoco/build/bin
+./simulate ../model/humanoid.xml
+./simulate ../model/22_humanoids.xml 
+./simulate ../model/humanoid100.xml
+```
 
 ## Clone repo
 ```bash
