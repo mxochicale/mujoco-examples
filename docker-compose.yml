@@ -1,0 +1,219 @@
+# ============================================
+# SERVICES
+# ============================================
+services:
+  # Main MuJoCo service
+  mujoco:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+        VERSION: ${VERSION:-latest}
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    image: mujoco:${TAG:-latest}
+    container_name: mujoco_container
+    
+    # Environment variables
+    environment:
+      # Display and GUI
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - QT_GRAPHICSSYSTEM=native
+      - XDG_RUNTIME_DIR=/tmp/runtime-root
+      
+      # MuJoCo specific
+      - MUJOCO_GL=${MUJOCO_GL:-glfw}
+      - MUJOCO_PATH=/opt/mujoco
+      - LD_LIBRARY_PATH=/opt/mujoco/lib:/usr/local/lib:${LD_LIBRARY_PATH:-}
+      - PATH=/opt/mujoco/bin:${PATH}
+      
+      # Python if needed
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      
+      # Development
+      - DEBIAN_FRONTEND=noninteractive
+      
+      # User mapping for file permissions
+      - USER_ID=${USER_ID:-1000}
+      - GROUP_ID=${GROUP_ID:-1000}
+    
+    # Volume mounts
+    volumes:
+      # Source code workspace
+      - ./workspace:/workspace:cached
+      
+      # Build artifacts (persist between builds)
+      - mujoco_build:/opt/mujoco
+      
+      # X11 socket for GUI
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      
+      # Xauthority for X11 authentication
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority:ro
+      
+      # Data persistence
+      - mujoco_data:/data
+      
+      # Configuration
+      - ./config:/config:ro
+      
+      # Scripts
+      - ./scripts:/scripts:ro
+      
+      # Cache for package managers
+      - apt_cache:/var/cache/apt/archives
+      - pip_cache:/root/.cache/pip
+      - ccache:/root/.ccache
+    
+    # Networking
+    networks:
+      - mujoco_network
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: ${MAX_CPUS:-4}
+          memory: ${MAX_MEMORY:-8G}
+        reservations:
+          cpus: ${RESERVED_CPUS:-2}
+          memory: ${RESERVED_MEMORY:-4G}
+    
+    # Security
+    security_opt:
+      - apparmor:unconfined
+      - seccomp:unconfined
+    
+    # Runtime settings
+    stdin_open: true
+    tty: true
+    ipc: host
+    privileged: ${PRIVILEGED:-false}
+    
+    # Working directory
+    working_dir: /workspace
+    
+    # Command
+    command: ${ENTRYPOINT_CMD:-/bin/bash}
+    
+    # Labels
+    labels:
+      - "com.mujoco.description=MuJoCo Physics Engine"
+      - "com.mujoco.version=${VERSION:-latest}"
+      - "com.mujoco.created=${BUILD_DATE:-unknown}"
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "bash", "-c", "test -f /opt/mujoco/lib/libmujoco.so"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Restart policy
+    restart: ${RESTART_POLICY:-no}
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
+
+  # Testing service
+  mujoco-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+        VERSION: ${VERSION:-latest}
+    image: mujoco:${TAG:-latest}
+    container_name: mujoco_test_container
+    profiles: ["test"]
+    
+    environment:
+      - MUJOCO_GL=glfw
+      - MUJOCO_PATH=/opt/mujoco
+      - LD_LIBRARY_PATH=/opt/mujoco/lib:/usr/local/lib:${LD_LIBRARY_PATH:-}
+    
+    volumes:
+      - ./tests:/tests
+      - mujoco_build:/opt/mujoco
+    
+    networks:
+      - mujoco_network
+    
+    working_dir: /tests
+    command: >
+      bash -c "
+        echo 'Running tests...' &&
+        /opt/mujoco/bin/simulate --help &&
+        echo 'Tests completed successfully'
+      "
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ============================================
+# NETWORKS
+# ============================================
+networks:
+  mujoco_network:
+    driver: bridge
+    name: ${NETWORK_NAME:-mujoco_network}
+    ipam:
+      config:
+        - subnet: ${NETWORK_SUBNET:-172.20.0.0/16}
+    driver_opts:
+      com.docker.network.driver.mtu: ${NETWORK_MTU:-1500}
+
+# ============================================
+# VOLUMES
+# ============================================
+volumes:
+  # MuJoCo build artifacts
+  mujoco_build:
+    name: ${VOLUME_PREFIX:-mujoco}_build
+    driver: local
+    driver_opts:
+      type: none
+      device: ${MUJOCO_BUILD_PATH:-./build}
+      o: bind
+  
+  # Data storage
+  mujoco_data:
+    name: ${VOLUME_PREFIX:-mujoco}_data
+    driver: local
+    driver_opts:
+      type: none
+      device: ${MUJOCO_DATA_PATH:-./data}
+      o: bind
+  
+  # Cache volumes for performance
+  apt_cache:
+    name: ${VOLUME_PREFIX:-mujoco}_apt_cache
+    driver: local
+  
+  pip_cache:
+    name: ${VOLUME_PREFIX:-mujoco}_pip_cache
+    driver: local
+  
+  ccache:
+    name: ${VOLUME_PREFIX:-mujoco}_ccache
+    driver: local
+  
+  vscode_extensions:
+    name: ${VOLUME_PREFIX:-mujoco}_vscode_extensions
+    driver: local
+  
+  vscode_extensions_insiders:
+    name: ${VOLUME_PREFIX:-mujoco}_vscode_extensions_insiders
+    driver: local

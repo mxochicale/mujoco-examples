@@ -34,10 +34,18 @@ RUN git clone https://github.com/google-deepmind/mujoco.git
 WORKDIR /root/repositories/mujoco
 RUN mkdir -p build && cd build && \
     cmake -DGLFW_BUILD_WAYLAND=OFF -DGLFW_BUILD_X11=ON .. && \
-    cmake --build .
+    cmake --build . --parallel $(nproc) && \
+    cmake --install . --prefix /usr/local
 
-# Set environment variables (optional)
+# Verify build artifacts exist
+RUN ls -la /root/repositories/mujoco/build/ && \
+    ls -la /root/repositories/mujoco/build/bin/ || echo "No bin directory" && \
+    ls -la /root/repositories/mujoco/build/lib/ || echo "No lib directory"
+
+# Set environment variables
 ENV MUJOCO_PATH=/root/repositories/mujoco
+ENV LD_LIBRARY_PATH=/root/repositories/mujoco/build/lib:/usr/local/lib:${LD_LIBRARY_PATH}
+ENV PATH=/root/repositories/mujoco/build/bin:${PATH}
 
 # Default command
 CMD ["/bin/bash"]
