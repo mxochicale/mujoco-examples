@@ -6,8 +6,10 @@ git clone git@github.com:mxochicale/mujoco-examples.git
 ```
 
 ## References
+* https://github.com/mxochicale/mujoco-examples/discussions
 * https://mujoco.org/
 * https://mujoco.readthedocs.io/en/stable/programming/index.html#building-from-source
+* https://github.com/google-deepmind/mujoco/tree/main/model
 
 
 ## Building from source in local Ubuntu machine
