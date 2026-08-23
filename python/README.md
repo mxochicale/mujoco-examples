@@ -25,7 +25,10 @@ uv pip install mujoco "gymnasium[mujoco]" "stable-baselines3[extra]" tensorboard
 ## Scripts
 
 ```bash
-python train_ant.py
+cd python/ant
+```
+```bash
+python train.py
 ```
 
 ```bash
@@ -38,7 +41,7 @@ firefox http://localhost:6006/
 
 
 ```bash
-python ant_demo.py
+python demo.py
 ```
 
 ## References
