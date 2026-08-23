@@ -2,3 +2,6 @@
 *.venv
 *logs
 *ppo_ant_model.zip
+*ant_eval
+*ant_logs
+*ant_models
